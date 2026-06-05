@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banderas Rojas en Cefalea</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: rgba(255,255,255,0.07);
+    --border-strong: rgba(255,255,255,0.15);
+    --text: #e8edf5;
+    --text-muted: #6b7fa3;
+    --text-dim: #3d4f6b;
+    --red: #ef4444;
+    --red-soft: rgba(239,68,68,0.12);
+    --red-border: rgba(239,68,68,0.3);
+    --orange: #f97316;
+    --orange-soft: rgba(249,115,22,0.1);
+    --orange-border: rgba(249,115,22,0.28);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59,130,246,0.1);
+    --blue-border: rgba(59,130,246,0.25);
+    --green: #22c55e;
+    --green-soft: rgba(34,197,94,0.1);
+    --green-border: rgba(34,197,94,0.25);
+    --teal: #14b8a6;
+    --accent: #818cf8;
+    --r: 10px;
+    --r-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── Background grid ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  /* ── Header ─── */
+  .page-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(129,140,248,0.1);
+    border: 1px solid rgba(129,140,248,0.2);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .page-title {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .page-title span {
+    color: var(--red);
+  }
+
+  .page-sub {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ── Stats bar ─── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card.active-emergencia { border-color: var(--red-border); background: var(--red-soft); }
+  .stat-card.active-urgente    { border-color: var(--orange-border); background: var(--orange-soft); }
+  .stat-card.active-electiva   { border-color: var(--blue-border); background: var(--blue-soft); }
+  .stat-card.active-ok         { border-color: var(--green-border); background: var(--green-soft); }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .stat-value.danger  { color: var(--red); }
+  .stat-value.warning { color: var(--orange); }
+  .stat-value.info    { color: var(--blue); }
+  .stat-value.ok      { color: var(--green); }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    min-height: 14px;
+    line-height: 1.4;
+  }
+
+  /* ── Section ─── */
+  .section {
+    margin-bottom: 1.5rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .section-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ── Item ─── */
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+
+  .item:hover {
+    background: var(--surface2);
+    border-color: var(--border-strong);
+  }
+
+  .item.checked-emergencia {
+    background: var(--red-soft);
+    border-color: var(--red-border);
+  }
+
+  .item.checked-urgente {
+    background: var(--orange-soft);
+    border-color: var(--orange-border);
+  }
+
+  .item.checked-electiva {
+    background: var(--blue-soft);
+    border-color: var(--blue-border);
+  }
+
+  /* custom checkbox */
+  .check-box {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid var(--text-dim);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .item.checked-emergencia .check-box { background: var(--red); border-color: var(--red); }
+  .item.checked-urgente .check-box    { background: var(--orange); border-color: var(--orange); }
+  .item.checked-electiva .check-box   { background: var(--blue); border-color: var(--blue); }
+
+  .check-icon {
+    display: none;
+    width: 10px;
+    height: 10px;
+  }
+
+  .item.checked-emergencia .check-icon,
+  .item.checked-urgente .check-icon,
+  .item.checked-electiva .check-icon { display: block; }
+
+  .check-icon svg { width: 10px; height: 10px; stroke: white; }
+
+  .item-body { flex: 1; min-width: 0; }
+
+  .item-text {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+    margin-bottom: 3px;
+  }
+
+  .item-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .item.checked-emergencia .item-text { color: #fca5a5; }
+  .item.checked-emergencia .item-sub  { color: rgba(252,165,165,0.7); }
+  .item.checked-urgente .item-text    { color: #fdba74; }
+  .item.checked-urgente .item-sub     { color: rgba(253,186,116,0.7); }
+  .item.checked-electiva .item-text   { color: #93c5fd; }
+  .item.checked-electiva .item-sub    { color: rgba(147,197,253,0.7); }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  .badge-emergencia { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+  .badge-urgente    { background: rgba(249,115,22,0.12); color: #fb923c; border: 1px solid rgba(249,115,22,0.25); }
+  .badge-electiva   { background: rgba(59,130,246,0.12); color: #60a5fa; border: 1px solid rgba(59,130,246,0.22); }
+
+  /* ── Result box ─── */
+  .result-box {
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.75rem;
+    transition: all 0.25s ease;
+  }
+
+  .result-box.emergencia { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); }
+  .result-box.urgente    { background: rgba(249,115,22,0.08); border-color: rgba(249,115,22,0.28); }
+  .result-box.electiva   { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.25); }
+  .result-box.ok         { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.25); }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .result-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.2); }
+  }
+
+  .result-dot.emergencia { background: var(--red); }
+  .result-dot.urgente    { background: var(--orange); }
+  .result-dot.electiva   { background: var(--blue); animation: none; }
+  .result-dot.ok         { background: var(--green); animation: none; }
+
+  .result-title {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .result-title.emergencia { color: #f87171; }
+  .result-title.urgente    { color: #fb923c; }
+  .result-title.electiva   { color: #60a5fa; }
+  .result-title.ok         { color: #4ade80; }
+
+  .result-body {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .result-body strong { color: var(--text); font-weight: 500; }
+
+  .result-imagen {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    margin-top: 10px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  .result-imagen.emergencia { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+  .result-imagen.urgente    { background: rgba(249,115,22,0.12); color: #fb923c; border: 1px solid rgba(249,115,22,0.22); }
+  .result-imagen.electiva   { background: rgba(59,130,246,0.1);  color: #60a5fa; border: 1px solid rgba(59,130,246,0.2); }
+  .result-imagen.ok         { background: rgba(34,197,94,0.1);   color: #4ade80; border: 1px solid rgba(34,197,94,0.2); }
+
+  .result-dx {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .dx-tag {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    margin: 2px 3px 2px 0;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* ── Reset button ─── */
+  .reset-btn {
+    margin-top: 1.25rem;
+    padding: 8px 18px;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .reset-btn:hover {
+    background: var(--surface2);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  /* ── Footer note ─── */
+  .footer-note {
+    margin-top: 2rem;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .footer-note strong { color: var(--text-dim); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0.25rem 0 1.5rem;
+  }
+
+  /* ── Hidden checkbox ─── */
+  input[type=checkbox] { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="page-tag">Neurología · ICHD-3 · SNNOOP10</div>
+    <h1 class="page-title">Banderas <span>rojas</span> en cefalea</h1>
+    <p class="page-sub">Marque los hallazgos presentes. La recomendación de neuroimagen se actualiza automáticamente según la bandera de mayor urgencia activa.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card" id="stat-card-1">
+      <div class="stat-label">Banderas activas</div>
+      <div class="stat-value" id="stat-count">0</div>
+      <div class="stat-sub" id="stat-sub">Sin hallazgos marcados</div>
+    </div>
+    <div class="stat-card" id="stat-card-2">
+      <div class="stat-label">Nivel de alerta</div>
+      <div class="stat-value" id="stat-nivel" style="font-size:15px;padding-top:4px">—</div>
+      <div class="stat-sub" id="stat-nivel-sub">—</div>
+    </div>
+    <div class="stat-card" id="stat-card-3">
+      <div class="stat-label">Imagen recomendada</div>
+      <div class="stat-value" id="stat-imagen" style="font-size:11px;padding-top:6px;line-height:1.4">No indicada</div>
+      <div class="stat-sub" id="stat-imagen-sub">EF normal + patrón primario</div>
+    </div>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--red)"></div>
+      <div class="section-title">Inicio y características del dolor</div>
+    </div>
+
+    <label class="item" data-urgency="emergencia" data-imagen="TC sin contraste URGENTE" data-dx="HSA,Disección arterial,RCVS" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Inicio en trueno (thunderclap) — máxima intensidad en &lt;1 minuto</div>
+        <div class="item-sub">HSA hasta demostrar lo contrario · "peor cefalea de mi vida"</div>
+      </div>
+      <span class="badge badge-emergencia">Emergencia</span>
+    </label>
+
+    <label class="item" data-urgency="emergencia" data-imagen="TC sin contraste URGENTE" data-dx="HIC,Neoplasia,TVC" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Empeora progresivamente en días o semanas sin alivio</div>
+        <div class="item-sub">Patrón crescendo — masa, HIC, trombosis venosa cerebral</div>
+      </div>
+      <span class="badge badge-emergencia">Emergencia</span>
+    </label>
+
+    <label class="item" data-urgency="urgente" data-imagen="RM cerebral con gadolinio" data-dx="HIC idiopática,Hipotensión intracraneal,Masa" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Empeora en decúbito / mejora al sentarse o ponerse de pie</div>
+        <div class="item-sub">Postural → hipertensión o hipotensión intracraneal</div>
+      </div>
+      <span class="badge badge-urgente">Urgente</span>
+    </label>
+
+    <label class="item" data-urgency="urgente" data-imagen="RM + AngioRM cerebral" data-dx="Chiari,Aneurisma no roto,HSA esfuerzo" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Desencadenada por Valsalva, tos, ejercicio o actividad sexual</div>
+        <div class="item-sub">Descartar causa secundaria antes de diagnóstico primario</div>
+      </div>
+      <span class="badge badge-urgente">Urgente</span>
+    </label>
+
+    <label class="item" data-urgency="urgente" data-imagen="TC o RM cerebral" data-dx="Neoplasia,HIC,TVC" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Cefalea que despierta del sueño con vómitos matutinos</div>
+        <div class="item-sub">HIC aumenta en decúbito · vómitos en proyectil = triada de Cushing</div>
+      </div>
+      <span class="badge badge-urgente">Urgente</span>
+    </label>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Section 2 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--orange)"></div>
+      <div class="section-title">Signos neurológicos y sistémicos</div>
+    </div>
+
+    <label class="item" data-urgency="emergencia" data-imagen="TC + AngioTC INMEDIATO · código ictus" data-dx="Ictus,HSA,TVC,Masa" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Déficit neurológico focal: hemiparesia, afasia, diplopía, ataxia</div>
+        <div class="item-sub">Código ictus si agudo · RM DWI si subagudo</div>
+      </div>
+      <span class="badge badge-emergencia">Emergencia</span>
+    </label>
+
+    <label class="item" data-urgency="emergencia" data-imagen="TC sin contraste + Punción Lumbar" data-dx="Meningitis bacteriana,Encefalitis herpética" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Fiebre + rigidez de nuca (meningismo)</div>
+        <div class="item-sub">Kernig / Brudzinski · antibiótico empírico ANTES de TC si hay demora</div>
+      </div>
+      <span class="badge badge-emergencia">Emergencia</span>
+    </label>
+
+    <label class="item" data-urgency="emergencia" data-imagen="TC urgente → fondo de ojo primero" data-dx="HIC,TVC,Tumor,HII" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Papiledema al fondo de ojo</div>
+        <div class="item-sub">HIC bilateral → masa, TVC, hipertensión intracraneal idiopática</div>
+      </div>
+      <span class="badge badge-emergencia">Emergencia</span>
+    </label>
+
+    <label class="item" data-urgency="emergencia" data-imagen="TC + AngioTC cerebral URGENTE" data-dx="Aneurisma,HSA,Isquemia,Encefalitis" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Alteración del nivel de conciencia o confusión aguda</div>
+        <div class="item-sub">GCS comprometido · orientación temporal/espacial alterada</div>
+      </div>
+      <span class="badge badge-emergencia">Emergencia</span>
+    </label>
+
+    <label class="item" data-urgency="urgente" data-imagen="RM cerebral con gadolinio" data-dx="Metástasis,Leptomeningosis,Linfoma SNC" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Antecedente de neoplasia activa</div>
+        <div class="item-sub">RM con gadolinio > TC · descartar metástasis y leptomeningosis</div>
+      </div>
+      <span class="badge badge-urgente">Urgente</span>
+    </label>
+
+    <label class="item" data-urgency="urgente" data-imagen="RM cerebral con gadolinio" data-dx="Absceso cerebral,Linfoma SNC,Toxoplasma" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Inmunocompromiso: VIH, trasplante, corticoides crónicos</div>
+        <div class="item-sub">Infecciones oportunistas, linfoma SNC — umbral muy bajo para imagen</div>
+      </div>
+      <span class="badge badge-urgente">Urgente</span>
+    </label>
+
+    <label class="item" data-urgency="urgente" data-imagen="TC / RM + VSG · PCR · glucemia" data-dx="Causa sistémica,Vasculitis,Infección sistémica" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Síntomas sistémicos: fiebre sin meningismo, pérdida de peso, sudoración</div>
+        <div class="item-sub">Neoplasia, infección sistémica, vasculitis</div>
+      </div>
+      <span class="badge badge-urgente">Urgente</span>
+    </label>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Section 3 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--blue)"></div>
+      <div class="section-title">Contexto del paciente y patrón</div>
+    </div>
+
+    <label class="item" data-urgency="urgente" data-imagen="RM cerebral + VSG · PCR urgente" data-dx="Arteritis de células gigantes (ACG)" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Paciente &gt;50 años con cefalea nueva o diferente a las previas</div>
+        <div class="item-sub">ACG: claudicación mandibular, pérdida visual → VSG y PCR urgentes</div>
+      </div>
+      <span class="badge badge-urgente">Urgente</span>
+    </label>
+
+    <label class="item" data-urgency="urgente" data-imagen="TC o RM cerebral + fondo ojo" data-dx="TVC,PRES,Eclampsia" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Embarazo o puerperio (&lt;6 semanas post-parto)</div>
+        <div class="item-sub">Toda cefalea nueva en embarazo es secundaria hasta descartarlo</div>
+      </div>
+      <span class="badge badge-urgente">Urgente</span>
+    </label>
+
+    <label class="item" data-urgency="urgente" data-imagen="TC o RM cerebral" data-dx="Neoplasia,Causa sistémica,Vasculitis" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Cambio de patrón en cefalea primaria previamente conocida</div>
+        <div class="item-sub">Cambio en frecuencia, intensidad o respuesta al tratamiento habitual</div>
+      </div>
+      <span class="badge badge-urgente">Urgente</span>
+    </label>
+
+    <label class="item" data-urgency="electiva" data-imagen="RM cerebral electiva (semanas)" data-dx="Causa estructural,Malformación" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Cefalea nueva que no encaja en ningún patrón primario ICHD-3</div>
+        <div class="item-sub">Tras anamnesis completa sin diagnóstico claro establecido</div>
+      </div>
+      <span class="badge badge-electiva">Electiva</span>
+    </label>
+
+    <label class="item" data-urgency="electiva" data-imagen="RM cerebral con cortes fosa posterior" data-dx="Chiari,Tumor fosa posterior,Siringomielia" onclick="toggleItem(this)">
+      <input type="checkbox">
+      <div class="check-box"><div class="check-icon"><svg viewBox="0 0 10 10" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></div></div>
+      <div class="item-body">
+        <div class="item-text">Cefalea occipital persistente en niño o adolescente</div>
+        <div class="item-sub">Localización occipital fija + empeora con Valsalva → RM fosa posterior</div>
+      </div>
+      <span class="badge badge-electiva">Electiva</span>
+    </label>
+  </div>
+
+  <!-- Result box -->
+  <div id="result-box" class="result-box ok">
+    <div class="result-header">
+      <div class="result-dot ok" id="result-dot"></div>
+      <div class="result-title ok" id="result-title">Sin banderas rojas activas</div>
+    </div>
+    <div class="result-body" id="result-body">
+      Con examen neurológico <strong>normal</strong> y criterios de cefalea primaria claros (ICHD-3), la neuroimagen <strong>no está indicada</strong> de forma rutinaria.<br><br>
+      Continuar con anamnesis estructurada (PQRST), caracterización del patrón y seguimiento clínico.<br><br>
+      <em>Frishberg BM et al. Neurology 2020 · AAN Nivel B · ACR Appropriateness Criteria 2023.</em>
+    </div>
+    <div id="result-imagen-tag" style="display:none">
+      <span class="result-imagen ok" id="result-imagen-pill"></span>
+    </div>
+    <div id="result-dx-wrap" class="result-dx" style="display:none">
+      <div style="margin-bottom:4px;font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em">Diagnósticos a descartar</div>
+      <div id="result-dx-tags"></div>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+    Reiniciar checklist
+  </button>
+
+  <div class="footer-note">
+    <strong>Referencias:</strong> Do TP et al. Cephalalgia 2019;39(9):1173–1182 (SNNOOP10) · IHS ICHD-3. Cephalalgia 2018;38(1):1–211 · Frishberg BM et al. Neurology 2020 · ACR Appropriateness Criteria: Headache 2023 · Schwedt TJ. BMJ 2016.<br>
+    <strong>Nota:</strong> Esta herramienta es de apoyo clínico. No reemplaza el juicio clínico ni la evaluación individual del paciente.
+  </div>
+
+</div>
+
+<script>
+  const URGENCY = { emergencia: 3, urgente: 2, electiva: 1 };
+
+  const RESULTS = {
+    emergencia: {
+      title: 'Derivación urgente — imagen inmediata',
+      body: `<strong>TC sin contraste</strong> como primera línea en urgencias.<br><br>
+Si TC negativa y sospecha de HSA: <strong>punción lumbar con xantocromía</strong> (esperar ≥12h del inicio).<br>
+Si déficit focal agudo: <strong>activar código ictus</strong> + AngioTC para descartar oclusión vascular.<br>
+Si fiebre + meningismo: iniciar <strong>antibiótico empírico antes</strong> de esperar TC.<br><br>
+<em>Schwedt TJ. BMJ 2016 · van Gijn J. Lancet 2007;369:306.</em>`
+    },
+    urgente: {
+      title: 'Imagen en 24–48 h — consulta urgente de neurología',
+      body: `<strong>RM cerebral con gadolinio</strong> es la modalidad de elección para la mayoría de banderas urgentes.<br><br>
+Complementar según contexto: <strong>VSG + PCR</strong> (sospecha ACG) · <strong>AngioRM venosa</strong> (TVC) · <strong>fondo de ojo</strong> (HIC) · hemograma y coagulación.<br><br>
+<em>Do TP et al. Cephalalgia 2019;39:1173 · ACR Appropriateness Criteria 2023.</em>`
+    },
+    electiva: {
+      title: 'Imagen electiva — programar RM en próximas semanas',
+      body: `<strong>RM cerebral sin y con gadolinio</strong> para descartar causa estructural.<br><br>
+No es urgente, pero es necesaria antes de confirmar diagnóstico primario definitivo. Derivar a neurología para seguimiento.<br><br>
+<em>Frishberg BM et al. Neurology 2020 · ICHD-3 IHS 2018.</em>`
+    }
+  };
+
+  function toggleItem(el) {
+    const cb = el.querySelector('input[type=checkbox]');
+    cb.checked = !cb.checked;
+    update();
+  }
+
+  function update() {
+    const items = document.querySelectorAll('.item');
+    let maxU = null;
+    let checked = 0;
+    const imagenes = [], dxs = [];
+
+    items.forEach(item => {
+      const cb = item.querySelector('input[type=checkbox]');
+      item.className = 'item';
+      if (cb.checked) {
+        checked++;
+        const u = item.dataset.urgency;
+        item.classList.add('checked-' + u);
+        if (!maxU || URGENCY[u] > URGENCY[maxU]) maxU = u;
+        if (item.dataset.imagen && !imagenes.includes(item.dataset.imagen)) imagenes.push(item.dataset.imagen);
+        item.dataset.dx.split(',').forEach(d => { const t = d.trim(); if (t && !dxs.includes(t)) dxs.push(t); });
+      }
+    });
+
+    // Stats
+    const countEl = document.getElementById('stat-count');
+    countEl.textContent = checked;
+    countEl.className = 'stat-value' + (checked > 0 ? ' danger' : '');
+    document.getElementById('stat-sub').textContent = checked === 0 ? 'Sin hallazgos marcados' : checked === 1 ? '1 hallazgo activo' : checked + ' hallazgos activos';
+
+    const nivelEl = document.getElementById('stat-nivel');
+    const imagenEl = document.getElementById('stat-imagen');
+    const cards = [document.getElementById('stat-card-1'), document.getElementById('stat-card-2'), document.getElementById('stat-card-3')];
+
+    const resultBox = document.getElementById('result-box');
+    const resultDot = document.getElementById('result-dot');
+    const resultTitle = document.getElementById('result-title');
+    const resultBody = document.getElementById('result-body');
+    const resultImgTag = document.getElementById('result-imagen-tag');
+    const resultImgPill = document.getElementById('result-imagen-pill');
+    const resultDxWrap = document.getElementById('result-dx-wrap');
+    const resultDxTags = document.getElementById('result-dx-tags');
+
+    if (checked === 0) {
+      nivelEl.textContent = '—'; nivelEl.className = 'stat-value';
+      imagenEl.textContent = 'No indicada'; imagenEl.className = 'stat-value info'; imagenEl.style.fontSize = '11px';
+      document.getElementById('stat-nivel-sub').textContent = '—';
+      document.getElementById('stat-imagen-sub').textContent = 'EF normal + patrón primario';
+      cards.forEach(c => c.className = 'stat-card');
+
+      resultBox.className = 'result-box ok';
+      resultDot.className = 'result-dot ok';
+      resultTitle.className = 'result-title ok'; resultTitle.textContent = 'Sin banderas rojas activas';
+      resultBody.innerHTML = 'Con examen neurológico <strong>normal</strong> y criterios de cefalea primaria claros (ICHD-3), la neuroimagen <strong>no está indicada</strong> de forma rutinaria.<br><br>Continuar con anamnesis estructurada (PQRST), caracterización del patrón y seguimiento clínico.<br><br><em>Frishberg BM et al. Neurology 2020 · AAN Nivel B.</em>';
+      resultImgTag.style.display = 'none';
+      resultDxWrap.style.display = 'none';
+      return;
+    }
+
+    const labels   = { emergencia: 'EMERGENCIA', urgente: 'URGENTE', electiva: 'ELECTIVA' };
+    const subs     = { emergencia: 'Derivación y TC inmediata', urgente: 'Imagen en 24–48h', electiva: 'RM programada' };
+    const clsV     = { emergencia: 'danger', urgente: 'warning', electiva: 'info' };
+    const cardCls  = { emergencia: 'stat-card active-emergencia', urgente: 'stat-card active-urgente', electiva: 'stat-card active-electiva' };
+    const boxCls   = { emergencia: 'result-box emergencia', urgente: 'result-box urgente', electiva: 'result-box electiva' };
+    const dotCls   = { emergencia: 'result-dot emergencia', urgente: 'result-dot urgente', electiva: 'result-dot electiva' };
+    const titleCls = { emergencia: 'result-title emergencia', urgente: 'result-title urgente', electiva: 'result-title electiva' };
+    const imgCls   = { emergencia: 'result-imagen emergencia', urgente: 'result-imagen urgente', electiva: 'result-imagen electiva' };
+
+    nivelEl.textContent = labels[maxU]; nivelEl.className = 'stat-value ' + clsV[maxU]; nivelEl.style.fontSize = '14px';
+    document.getElementById('stat-nivel-sub').textContent = subs[maxU];
+    imagenEl.textContent = imagenes[0] || '—'; imagenEl.className = 'stat-value ' + clsV[maxU]; imagenEl.style.fontSize = '10px';
+    document.getElementById('stat-imagen-sub').textContent = imagenes.length > 1 ? '+ ' + (imagenes.length-1) + ' adicional(es)' : '';
+    cards.forEach(c => c.className = cardCls[maxU]);
+
+    const r = RESULTS[maxU];
+    resultBox.className = boxCls[maxU];
+    resultDot.className = dotCls[maxU];
+    resultTitle.className = titleCls[maxU]; resultTitle.textContent = r.title;
+    resultBody.innerHTML = r.body;
+    resultImgPill.textContent = imagenes[0];
+    resultImgPill.className = imgCls[maxU];
+    resultImgTag.style.display = 'block';
+
+    if (dxs.length) {
+      resultDxTags.innerHTML = dxs.map(d => `<span class="dx-tag">${d}</span>`).join('');
+      resultDxWrap.style.display = 'block';
+    } else {
+      resultDxWrap.style.display = 'none';
+    }
+  }
+
+  function resetAll() {
+    document.querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = false);
+    update();
+  }
+</script>
+</body>
+</html>
